@@ -1,0 +1,23 @@
+
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug Active ARM Lab",
+      "type": "cortex-debug",
+      "request": "launch",
+
+      "cwd": "${workspaceFolder}",
+      "executable": "${workspaceFolder}/build/${fileBasenameNoExtension}.elf",
+
+      "preLaunchTask": "Build Active ARM Lab",
+
+      "servertype": "qemu",
+
+      "cpu": "cortex-m3",
+      "machine": "mps2-an385",
+
+      "runToEntryPoint": "Reset_Handler"
+    }
+  ]
+}

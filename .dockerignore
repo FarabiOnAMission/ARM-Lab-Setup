@@ -1,0 +1,6 @@
+*
+!Makefile
+!linker.ld
+!startup.s
+!labs/
+!labs/*.s

@@ -1,0 +1,4 @@
+name: arm-lab
+services:
+  lab:
+    build: .
