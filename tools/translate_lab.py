@@ -65,7 +65,11 @@ def translate(path, source):
     has_entry = False
     has_end = False
     first_code = None
-    labels = set()
+    # Reset_Handler goes straight on the entry instruction (not a trampoline),
+    # so a debugger stopping at Reset_Handler shows the first line of the lab.
+    has_entry_directive = any(re.match(r"\s*ENTRY\s*$", line, re.I) for line in lines)
+    user_reset = any(re.match(r"Reset_Handler(:|\s|$)", line) for line in lines)
+    reset_placed = user_reset
 
     for number, line in enumerate(lines, 1):
         if not line.strip():
@@ -74,8 +78,6 @@ def translate(path, source):
             label, opcode, operands = parse_line(line)
             if label is None and not line[0].isspace():
                 warn(path, number, f"{opcode} is in column 1; Keil reads column 1 as a label, so indent it")
-            if label:
-                labels.add(label)
             if opcode == "END":
                 has_end = True
                 break
@@ -95,6 +97,9 @@ def translate(path, source):
                 if first_code is None:
                     first_code = ".Llab_first_code"
                     output.append(f"{first_code}:")
+                if not reset_placed and (pending_entry or not has_entry_directive):
+                    output.extend([".global Reset_Handler", ".thumb_func", "Reset_Handler:"])
+                    reset_placed = True
                 if pending_entry:
                     output.append(".Llab_entry:")
                     pending_entry = False
@@ -108,10 +113,11 @@ def translate(path, source):
         raise ValueError(f"{path}: ENTRY needs a following code label or instruction")
     if not has_end:
         warn(path, len(lines), "no END directive; Keil requires one at the end of the file")
-    output.extend([".section .text", ".global Reset_Handler"])
-    if "Reset_Handler" not in labels:
-        target = ".Llab_entry" if has_entry else first_code
-        output.extend([".thumb_func", "Reset_Handler:", f"b {target or 'Reset_Handler'}"])
+    if user_reset:
+        output.append(".global Reset_Handler")
+    elif not reset_placed:  # No code at all: park the CPU.
+        output.extend([".section .text", ".global Reset_Handler", ".thumb_func",
+                       "Reset_Handler:", "b Reset_Handler"])
     return "\n".join(output) + "\n"
 
 

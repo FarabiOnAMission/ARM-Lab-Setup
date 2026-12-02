@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  docker:
+    name: Docker (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    env:
+      ARM_LAB_DOCKER: "1" # use the Docker image, as classmates do
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the toolchain image from scratch
+        run: docker compose build --pull
+
+      - name: Smoke test (labs/hello.s must store 0x1e)
+        run: ./lab.sh test
+
+      - name: Build every tracked lab
+        run: ./lab.sh all
+
+      - name: GNU syntax file with Reset_Handler links and runs
+        run: |
+          cat > labs/ci_gnu.s <<'EOF'
+              .syntax unified
+              .cpu cortex-m3
+              .thumb
+              .section .data
+          sum: .space 4
+              .text
+              .global Reset_Handler
+              .thumb_func
+          Reset_Handler:
+              movs r1, #10
+              movs r2, #20
+              adds r3, r1, r2
+              ldr  r0, =sum
+              str  r3, [r0]
+          stop:
+              b    stop
+          EOF
+          docker compose run --rm -T --user "$(id -u):$(id -g)" lab \
+            make check LAB=ci_gnu EXPECT=0x0000001e

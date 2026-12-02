@@ -1,6 +1,6 @@
 @echo off
 rem One entry point for ARM Lab on Windows (Command Prompt or PowerShell).
-rem Runs the lab tools inside Docker. Usage: lab run lab_02
+rem Runs the lab tools inside Docker. Usage: lab run hello
 setlocal
 cd /d "%~dp0"
 
@@ -13,6 +13,7 @@ if /i "%CMD%"=="build" goto withlab
 if /i "%CMD%"=="all" goto plain
 if /i "%CMD%"=="list" goto plain
 if /i "%CMD%"=="clean" goto plain
+if /i "%CMD%"=="test" goto plain
 if /i "%CMD%"=="shell" goto shell
 if /i "%CMD%"=="rebuild" goto rebuild
 echo Unknown command: %CMD%
@@ -50,7 +51,8 @@ exit /b %ERRORLEVEL%
 :usage
 echo Usage: lab ^<command^> [lab]
 echo.
-echo   run ^<lab^>     build labs\^<lab^>.s and start it in QEMU (default: lab_02)
+echo   test          check the setup: build and run labs\hello.s, compare the result
+echo   run ^<lab^>     build labs\^<lab^>.s and start it in QEMU (default: hello)
 echo   build ^<lab^>   assemble and link only; the ELF goes to build\^<lab^>.elf
 echo   all           build every lab and report which ones fail
 echo   list          list the labs in labs\

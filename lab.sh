@@ -9,7 +9,8 @@ usage() {
     cat <<'USAGE'
 Usage: ./lab.sh <command> [lab]
 
-  run <lab>     build labs/<lab>.s and start it in QEMU (default: lab_02)
+  test          check the setup: build and run labs/hello.s, compare the result
+  run <lab>     build labs/<lab>.s and start it in QEMU (default: hello)
   build <lab>   assemble and link only; the ELF goes to build/<lab>.elf
   all           build every lab and report which ones fail
   list          list the labs in labs/
@@ -25,7 +26,7 @@ cmd=${1:-}
 lab=${2:-}
 case "$cmd" in
     run|build) make_args="$cmd${lab:+ LAB=$lab}" ;;
-    all|list|clean) make_args="$cmd" ;;
+    all|list|clean|test) make_args="$cmd" ;;
     shell|rebuild) make_args="" ;;
     ""|-h|--help|help) usage; exit 0 ;;
     *) echo "Unknown command: $cmd" >&2; usage >&2; exit 2 ;;

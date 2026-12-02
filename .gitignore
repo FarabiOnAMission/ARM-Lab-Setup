@@ -5,6 +5,7 @@
 !/.gitattributes
 !/.dockerignore
 !/.devcontainer/
+!/.github/
 !/.vscode/
 /.vscode/settings.json
 !/Dockerfile
@@ -19,5 +20,6 @@
 !/labs/
 /labs/*
 !/labs/.gitkeep
+!/labs/hello.s
 __pycache__/
 .DS_Store
