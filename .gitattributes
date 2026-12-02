@@ -1,0 +1,5 @@
+# Keep Unix line endings for files the Linux container reads, even when the
+# repo is cloned on Windows.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.pdf binary

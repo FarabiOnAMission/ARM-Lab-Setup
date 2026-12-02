@@ -1,6 +1,2 @@
+# The image only needs the Dockerfile; sources are mounted at run time.
 *
-!Makefile
-!linker.ld
-!startup.s
-!labs/
-!labs/*.s

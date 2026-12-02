@@ -1,5 +1,5 @@
 
-ENTRY(Reset_Handler)
+ENTRY(Boot_Handler)
 
 MEMORY
 {
@@ -22,12 +22,18 @@ SECTIONS
 
     .data :
     {
+        __data_start = .;
         *(.data*)
+        __data_end = .;
     } > RAM AT > CODE
+
+    __data_load = LOADADDR(.data);
 
     .bss (NOLOAD) :
     {
+        __bss_start = .;
         *(.bss*)
         *(COMMON)
+        __bss_end = .;
     } > RAM
 }

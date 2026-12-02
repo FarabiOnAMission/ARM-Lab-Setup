@@ -1,0 +1,14 @@
+{
+  "name": "ARM Lab",
+  "build": { "dockerfile": "../Dockerfile", "context": ".." },
+  "workspaceFolder": "/lab",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/lab,type=bind",
+  "customizations": {
+    "vscode": {
+      "extensions": ["marus25.cortex-debug"],
+      "settings": {
+        "cortex-debug.gdbPath": "gdb-multiarch"
+      }
+    }
+  }
+}

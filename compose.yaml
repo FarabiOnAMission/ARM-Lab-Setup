@@ -2,3 +2,10 @@ name: arm-lab
 services:
   lab:
     build: .
+    image: arm-lab-toolchain
+    volumes:
+      - .:/lab
+    working_dir: /lab
+    stdin_open: true
+    tty: true
+    command: make run

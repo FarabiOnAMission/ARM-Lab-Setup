@@ -1,25 +1,102 @@
 # ARM Lab
 
-Bare-metal Thumb assembly exercises for the ARM Cortex-M3. The labs run in QEMU on the emulated MPS2 AN385 board.
+Bare-metal ARM assembly exercises for CSE-2106, written in the Keil syntax
+used in the lab handouts. Each lab is translated to GNU assembler syntax,
+assembled for a Cortex-M3 and run in QEMU on the emulated MPS2 AN385 board.
 
-## Run after cloning
+Everything runs inside Docker, so the same command works on macOS (Intel or
+Apple Silicon), Windows and Linux, and you never install the ARM toolchain
+yourself.
 
-With Docker running and Docker Compose installed, open a terminal in the cloned folder and run:
+## Quick start
 
-```sh
-docker compose run --build --rm lab
+1. Install [Git](https://git-scm.com/downloads) and
+   [Docker Desktop](https://www.docker.com/products/docker-desktop/), then
+   start Docker Desktop and wait until it says it is running.
+   On Linux you can use Docker Engine instead (`sudo apt install docker.io docker-compose-v2`
+   on Ubuntu, then add yourself to the `docker` group).
+2. Clone the repository and open a terminal in it:
+
+   ```sh
+   git clone REPOSITORY_URL arm-lab
+   cd arm-lab
+   ```
+
+3. Save a Keil-style program in `labs/`, for example `labs/lab_02.s`
+   (see [Adding a lab](#adding-a-lab)). The repo ships with an empty `labs/`
+   folder; your own lab files stay out of git.
+4. Run it:
+
+   | System | Command |
+   | --- | --- |
+   | macOS / Linux / Git Bash | `./lab.sh run lab_02` |
+   | Windows (PowerShell or Command Prompt) | `.\lab run lab_02` |
+
+The first run downloads and builds the toolchain image, which takes a few
+minutes. Later runs start in a couple of seconds.
+
+When the `(qemu)` prompt appears the program is already running. Type:
+
+```
+info registers          show R0-R15
+xp /4wx 0x20000000      show 4 words of RAM (READWRITE data starts here)
+quit                    leave QEMU
 ```
 
-This installs the ARM assembler, linker and QEMU inside a container, builds the default lab and starts the emulator. The first run downloads the dependencies.
+## Commands
 
-At the `(qemu)` prompt, enter `info registers`. Lab 01 adds 10 and 20, subtracts 10 from the sum and then loops. Expect `R02=0000001e` (30) and `R03=00000014` (20). Enter `quit` to exit.
+| Command | What it does |
+| --- | --- |
+| `run <lab>` | Build `labs/<lab>.s` and start it in QEMU |
+| `build <lab>` | Assemble and link only; the ELF goes to `build/<lab>.elf` |
+| `all` | Build every lab and report which ones fail |
+| `list` | List the labs in `labs/` |
+| `clean` | Delete `build/` |
+| `shell` | Open a shell inside the toolchain container |
+| `rebuild` | Rebuild the Docker image (after the `Dockerfile` changes) |
 
-## Run with local tools
+Use `./lab.sh <command>` on macOS and Linux, `.\lab <command>` on Windows.
 
-With Make, GNU Arm Embedded binutils and `qemu-system-arm` on your PATH, run `make run`. Run `make build` to assemble and link without opening QEMU. The ELF lands in `build/`.
+## Adding a lab
 
-Each exercise is a `.s` file in `labs/` with a `Reset_Handler`. Select one by passing its filename without the extension, for example `make run LAB=lab_01`. With Docker, use `docker compose run --build --rm lab make run LAB=lab_01`.
+Save your Keil-style program as `labs/<name>.s` and run `./lab.sh run <name>`.
+There is no need to rebuild anything: the repo folder is mounted into the
+container, so edits show up immediately.
+
+Follow the handout layout: start code with `AREA name, CODE, READONLY`, mark
+the entry point with `ENTRY`, use `AREA name, DATA, READONLY` for constants and
+`AREA name, DATA, READWRITE` for variables. Labels go in column 1 and
+instructions are indented. Files already written in GNU syntax build as they
+are.
+
+## How it works
+
+- `tools/translate_lab.py` converts Keil directives (`AREA`, `ENTRY`, `DCD`,
+  `SPACE`, `EQU`, ...) to GNU as. The translated file is kept in
+  `build/<lab>.translated.s` so you can see what was assembled.
+- `startup.s` copies initial data to RAM, clears zero-initialised data and
+  jumps to your `ENTRY` code. `linker.ld` puts code at `0x00000000` and RAM
+  data at `0x20000000`.
+- `Makefile` drives the translate, assemble, link and run steps.
+- `Dockerfile` and `compose.yaml` define the toolchain image (Ubuntu 24.04
+  with `binutils-arm-none-eabi`, `qemu-system-arm`, `gdb-multiarch`, Python 3
+  and Make).
+- `lab.sh` and `lab.cmd` are thin wrappers around
+  `docker compose run --rm lab make ...`.
+
+## Without Docker
+
+If `make`, `python3`, `arm-none-eabi-as`, `arm-none-eabi-ld` and
+`qemu-system-arm` are all on your PATH, `./lab.sh` uses them directly instead
+of Docker (set `ARM_LAB_DOCKER=1` to force Docker). You can also call Make
+yourself: `make run LAB=lab_02`.
+
+- macOS: `brew install arm-none-eabi-binutils qemu make python`
+- Ubuntu / Debian: `sudo apt install binutils-arm-none-eabi qemu-system-arm make python3`
 
 ## Debug in VS Code
 
-Install the Cortex-Debug extension and put `arm-none-eabi-gdb` and the local build tools on VS Code's PATH. Open a lab source file and choose **Debug Active ARM Lab**. VS Code builds that lab and starts a debug session at `Reset_Handler`.
+Open the folder in VS Code and choose **Reopen in Container** (needs the Dev
+Containers extension). The container has the whole toolchain and the
+Cortex-Debug extension. Open a lab file and start **Debug Active ARM Lab**:
+VS Code builds that lab and stops at its entry point.

@@ -1,4 +1,23 @@
+# Only the toolchain setup is tracked. Lab work, examples, notes and PDFs
+# stay on your machine. To track a new setup file, add a !/name line below.
+/*
+!/.gitignore
+!/.gitattributes
+!/.dockerignore
+!/.devcontainer/
+!/.vscode/
+/.vscode/settings.json
+!/Dockerfile
+!/compose.yaml
+!/Makefile
+!/lab.sh
+!/lab.cmd
+!/linker.ld
+!/startup.s
+!/README.md
+!/tools/
+!/labs/
+/labs/*
+!/labs/.gitkeep
+__pycache__/
 .DS_Store
-/build/
-*.elf
-*.o
